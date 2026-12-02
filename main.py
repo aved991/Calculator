@@ -9,18 +9,105 @@ app.geometry("400x600")
 main_frame = ctk.CTkFrame(app)
 main_frame.pack(fill="both", expand= True, padx=20, pady=20)
 
-display_frame = ctk.CTkFrame(main_frame, fg_color="white", height=150)
+display_frame = ctk.CTkFrame(
+    main_frame,
+    fg_color="#FFFFFF",
+    corner_radius= 15,
+    height=150)
 display_frame.pack(fill="x", padx=10, pady=10)
 
 expression_label = ctk.CTkLabel(
     display_frame,
     text="125+75",
+    text_color="#888888",
     font=("Arial",18),
     anchor="e"
 )
-
 expression_label.pack(fill="x", padx=15, pady=10)
+
+result_label = ctk.CTkLabel(
+    display_frame,
+    text="200",
+    font=("Arial",32),
+    text_color="black",
+    anchor="e"
+)
+result_label.pack(fill="x", padx=15, pady=10)
+
+keypad_frame= ctk.CTkFrame(main_frame)
+keypad_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+buttons=[
+    ["AC","DEL","%","÷"],
+    ["7",'8','9','x'],
+    ['4','5','6','-'],
+    ["1", "2", "3", "+"],
+    ["±","0",".","="]
+    ]
+
+current_input = ""
+
+def handle_button_click(value):
+    global current_input
+
+    if value == "AC":
+        current_input = ""
+    elif value == "DEL":
+        current_input = current_input[:-1]
+    elif value == ".":
+        current_input += "."
+
+    expression_label.configure(text=current_input)
+    
+    result_label.configure(
+        text=current_input if current_input else "0"
+    )
+
+for row_index, row_values in enumerate(buttons):
+    for col_index, button_text in enumerate(row_values):
+
+        if button_text in ["÷", "×", "−", "+"]:
+            fg_color="#E6BD91"
+            text_color="#F1BF99"
+
+        elif button_text == "-":
+            fg_color = "#FDD2A4"
+            text_color = "white"
+
+        elif button_text in ["AC", "DEL", "%", "±"]:
+            fg_color = "#E5E7EB"
+            text_color = "#070707"
+
+        else:
+            fg_color = "#F2F4F9"
+            text_color="#222222"
+
+        button = ctk.CTkButton(
+            keypad_frame,
+            text= button_text,
+            font=("Arial", 20),
+            width=65,
+            height=65,
+            fg_color= fg_color ,
+            text_color=text_color ,
+            corner_radius=15,
+            hover_color="#D1D5DB",
+            command=lambda value=button_text: handle_button_click(value)
+        )
+
+        button.grid(
+            row=row_index,
+            column=col_index,
+            padx=5,
+            pady=5,
+            sticky="nsew"
+        )
+
+for i in range(5):
+    keypad_frame.grid_rowconfigure(i, weight=1)
+
+for i in range(4):
+    keypad_frame.grid_columnconfigure(i, weight=1)
 
 # Run application
 app.mainloop()
-
