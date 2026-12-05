@@ -47,8 +47,8 @@ buttons=[
 
 current_input = ""
 first_operand= None
-selected_operand= None
-waiting_for_second_operand= None
+selected_operator= None
+waiting_for_second_operand= False
 just_calculated = False
 
 def handle_button_click(value):
@@ -56,6 +56,7 @@ def handle_button_click(value):
     global first_operand, selected_operator
     global waiting_for_second_operand, just_calculated
 
+    # Clear everything
     if value == "AC":
         current_input = ""
         first_operand=None
@@ -66,7 +67,8 @@ def handle_button_click(value):
         expression_label.configure(text="")
         result_label.configure(text="0")
         return
-
+    
+    # Delete last digit
     elif value == "DEL":
         if not waiting_for_second_operand:
             current_input = current_input[:-1]
@@ -74,6 +76,7 @@ def handle_button_click(value):
             result_label.configure(text=current_input or "0")
             return
 
+    # Number input
     elif value.isdigit():
         if waiting_for_second_operand or just_calculated:
             current_input = ""
@@ -86,6 +89,7 @@ def handle_button_click(value):
         result_label.configure(text=current_input)
         return
 
+    # Decimal input
     elif value == ".":
         if waiting_for_second_operand or just_calculated:
             current_input=""
@@ -99,6 +103,7 @@ def handle_button_click(value):
         result_label.configure(text=current_input)
         return
 
+    # Arithmetic operators
     elif value in ["+","-","x","÷"]:
         if current_input:
             first_operand= float(current_input)
@@ -109,6 +114,7 @@ def handle_button_click(value):
             expression_label.configure(text=f"{current_input}{value}")
         return
 
+    # Calculate result
     elif value == "=":
         if first_operand is None or selected_operator is None:
             return
@@ -116,6 +122,7 @@ def handle_button_click(value):
         if not current_input or waiting_for_second_operand:
             return
 
+        # declare and assign second operand
         second_operand = float(current_input)
 
         # Perform calculation
@@ -156,7 +163,6 @@ def handle_button_click(value):
             selected_operator = None
             waiting_for_second_operand = False
             just_calculated = True
-
 
 
 for row_index, row_values in enumerate(buttons):
