@@ -46,14 +46,45 @@ buttons=[
     ]
 
 current_input = ""
+first_operand= None
+selected_operand= None
+waiting_for_second_operand= None
+just_calculated = False
 
 def handle_button_click(value):
     global current_input
+    global first_operand, selected_operand
+    global waiting_for_second_operand, just_calculated
 
     if value == "AC":
         current_input = ""
+        first_operand=None
+        selected_operand=None
+        waiting_for_second_operand=False
+        just_calculated=False
+        expression_label.configure(text="")
+        result_label.configure(text="0")
+        return
+
     elif value == "DEL":
-        current_input = current_input[:-1]
+        if not waiting_for_second_operand:
+            current_input = current_input[:-1]
+
+            result_label.configure(text=current_input or "0")
+            return
+
+    elif value.isdigit():
+        if waiting_for_second_operand or just_calculated:
+            current_input = ""
+            waiting_for_second_operand = False
+            just_calculated = False
+
+        current_input +=value
+
+        expression_label.configure(text=current_input)
+        result_label.configure(text=current_input)
+        return
+
     elif value == ".":
         current_input += "."
 
