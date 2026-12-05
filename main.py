@@ -53,15 +53,16 @@ just_calculated = False
 
 def handle_button_click(value):
     global current_input
-    global first_operand, selected_operand
+    global first_operand, selected_operator
     global waiting_for_second_operand, just_calculated
 
     if value == "AC":
         current_input = ""
         first_operand=None
-        selected_operand=None
+        selected_operator=None
         waiting_for_second_operand=False
         just_calculated=False
+
         expression_label.configure(text="")
         result_label.configure(text="0")
         return
@@ -86,13 +87,77 @@ def handle_button_click(value):
         return
 
     elif value == ".":
-        current_input += "."
+        if waiting_for_second_operand or just_calculated:
+            current_input=""
+            waiting_for_second_operand=False
+            just_calculated=False
 
-    expression_label.configure(text=current_input)
-    
-    result_label.configure(
-        text=current_input if current_input else "0"
-    )
+        if "." not in current_input:
+            current_input = (current_input or "0") + "."
+
+        expression_label.configure(text=current_input)
+        result_label.configure(text=current_input)
+        return
+
+    elif value in ["+","-","x","÷"]:
+        if current_input:
+            first_operand= float(current_input)
+            selected_operator= value
+            waiting_for_second_operand = True
+            just_calculated = False
+
+            expression_label.configure(text=f"{current_input}{value}")
+        return
+
+    elif value == "=":
+        if first_operand is None or selected_operator is None:
+            return
+
+        if not current_input or waiting_for_second_operand:
+            return
+
+        second_operand = float(current_input)
+
+        # Perform calculation
+        if selected_operator == "+":
+            result= first_operand + second_operand
+
+        elif selected_operator == "-":
+            result= first_operand + second_operand
+
+        elif selected_operator == "÷":
+            if second_operand == 0:
+                expression_label.configure(text="Division by zero")
+                result_label.configure(text="Error")
+
+
+                current_input = ""
+                first_operand = None
+                selected_operator = None
+                waiting_for_second_operand = False
+                just_calculated = True
+                return
+
+            result=first_operand / second_operand
+
+            # Format result to avoid unnecessary decimal zeros
+            if result == int(result):
+                result = int(result)
+
+            # Update display
+            expression_label.configure(
+                text=f"{first_operand}{selected_operator}{second_operand}=")
+
+            result_label.configure(text=str(result))
+
+            # Reset Calculation state
+            current_input=str(result)
+            first_operand = None
+            selected_operator = None
+            waiting_for_second_operand = False
+            just_calculated = True
+
+
 
 for row_index, row_values in enumerate(buttons):
     for col_index, button_text in enumerate(row_values):
