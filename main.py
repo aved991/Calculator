@@ -164,6 +164,31 @@ def handle_button_click(value):
             waiting_for_second_operand = False
             just_calculated = True
 
+        
+    # Percentage
+    elif value == "%":
+        if current_input and not waiting_for_second_operand:
+            current_input = str(float(current_input) / 100)
+
+            if float(current_input).is_integer():
+                current_input = str(int(float(current_input)))
+
+            expression_label.configure(text=current_input)
+            result_label.configure(text=current_input)
+        return
+
+    # Positive / Negative toggle
+    elif value == "±":
+        if current_input and not waiting_for_second_operand:
+            if current_input.startswith("-"):
+                current_input = current_input[1:]
+            else:
+                current_input = "-" + current_input
+
+            expression_label.configure(text=current_input)
+            result_label.configure(text=current_input)
+        return
+
 
 for row_index, row_values in enumerate(buttons):
     for col_index, button_text in enumerate(row_values):
