@@ -194,7 +194,7 @@ for row_index, row_values in enumerate(buttons):
             text_color=text_color ,
             corner_radius=15,
             hover_color="#D1D5DB",
-            command=lambda value=button_text: handle_button_click(value)
+            command=lambda value = button_text: handle_button_click(value)
         )
 
         button.grid(
