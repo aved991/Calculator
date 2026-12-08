@@ -74,7 +74,6 @@ def handle_button_click(value):
             current_input = current_input[:-1]
 
             expression_label.configure(text=current_input)
-
             result_label.configure(text=current_input or "0")
         return
 
@@ -87,8 +86,15 @@ def handle_button_click(value):
 
         current_input +=value
 
-        expression_label.configure(text=current_input)
-        result_label.configure(text=current_input)
+        if first_operand is not None and selected_operator is not None:
+            expression_label.configure(
+                text = f"{first_operand:g} {selected_operator} {current_input}"
+            )
+        else:
+            expression_label.configure(text = current_input)
+
+        result_label.configure(text = current_input)
+
         return
 
     # Decimal input
@@ -115,8 +121,6 @@ def handle_button_click(value):
 
             expression_label.configure(text=f"{current_input}{value}")
         return
-
-    # Calculate result
     
     # Calculate result
     elif value == "=":
@@ -157,9 +161,14 @@ def handle_button_click(value):
         if result.is_integer():
             result = int(result)
 
+        # Format operands for display
+
+        first_display = int(first_operand) if first_operand.is_integer() else first_operand
+        second_display = int(second_operand) if second_operand.is_integer() else second_operand
+
         # Update display
         expression_label.configure(
-            text=f"{first_operand} {selected_operator} {second_operand} ="
+            text=f"{first_display} {selected_operator} {second_display} ="
         )
 
         result_label.configure(text=str(result))
@@ -202,7 +211,7 @@ for row_index, row_values in enumerate(buttons):
 
         if button_text in ["÷", "x", "-", "+"]:
             fg_color="#E6BD91"
-            text_color="#F1BF99"
+            text_color="#000000"
 
         elif button_text in ["AC", "DEL", "%", "±"]:
             fg_color = "#E5E7EB"
