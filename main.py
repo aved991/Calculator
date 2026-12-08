@@ -18,7 +18,7 @@ display_frame.pack(fill="x", padx=10, pady=10)
 
 expression_label = ctk.CTkLabel(
     display_frame,
-    text="125+75",
+    text="",
     text_color="#888888",
     font=("Arial",18),
     anchor="e"
@@ -27,7 +27,7 @@ expression_label.pack(fill="x", padx=15, pady=10)
 
 result_label = ctk.CTkLabel(
     display_frame,
-    text="200",
+    text="0",
     font=("Arial",32),
     text_color="black",
     anchor="e"
@@ -73,8 +73,10 @@ def handle_button_click(value):
         if not waiting_for_second_operand:
             current_input = current_input[:-1]
 
+            expression_label.configure(text=current_input)
+
             result_label.configure(text=current_input or "0")
-            return
+        return
 
     # Number input
     elif value.isdigit():
@@ -115,6 +117,8 @@ def handle_button_click(value):
         return
 
     # Calculate result
+    
+    # Calculate result
     elif value == "=":
         if first_operand is None or selected_operator is None:
             return
@@ -122,21 +126,23 @@ def handle_button_click(value):
         if not current_input or waiting_for_second_operand:
             return
 
-        # declare and assign second operand
+        # Declare and assign second operand
         second_operand = float(current_input)
 
         # Perform calculation
         if selected_operator == "+":
-            result= first_operand + second_operand
+            result = first_operand + second_operand
 
         elif selected_operator == "-":
-            result= first_operand + second_operand
+            result = first_operand - second_operand
+
+        elif selected_operator == "x":
+            result = first_operand * second_operand
 
         elif selected_operator == "÷":
             if second_operand == 0:
                 expression_label.configure(text="Division by zero")
                 result_label.configure(text="Error")
-
 
                 current_input = ""
                 first_operand = None
@@ -145,26 +151,27 @@ def handle_button_click(value):
                 just_calculated = True
                 return
 
-            result=first_operand / second_operand
+            result = first_operand / second_operand
 
-            # Format result to avoid unnecessary decimal zeros
-            if result == int(result):
-                result = int(result)
+        # Format result
+        if result.is_integer():
+            result = int(result)
 
-            # Update display
-            expression_label.configure(
-                text=f"{first_operand}{selected_operator}{second_operand}=")
+        # Update display
+        expression_label.configure(
+            text=f"{first_operand} {selected_operator} {second_operand} ="
+        )
 
-            result_label.configure(text=str(result))
+        result_label.configure(text=str(result))
 
-            # Reset Calculation state
-            current_input=str(result)
-            first_operand = None
-            selected_operator = None
-            waiting_for_second_operand = False
-            just_calculated = True
+        # Reset calculation state
+        current_input = str(result)
+        first_operand = None
+        selected_operator = None
+        waiting_for_second_operand = False
+        just_calculated = True
 
-        
+
     # Percentage
     elif value == "%":
         if current_input and not waiting_for_second_operand:
@@ -193,13 +200,9 @@ def handle_button_click(value):
 for row_index, row_values in enumerate(buttons):
     for col_index, button_text in enumerate(row_values):
 
-        if button_text in ["÷", "×", "−", "+"]:
+        if button_text in ["÷", "x", "-", "+"]:
             fg_color="#E6BD91"
             text_color="#F1BF99"
-
-        elif button_text == "-":
-            fg_color = "#FDD2A4"
-            text_color = "white"
 
         elif button_text in ["AC", "DEL", "%", "±"]:
             fg_color = "#E5E7EB"
