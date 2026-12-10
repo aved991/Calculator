@@ -79,7 +79,13 @@ def handle_button_click(value):
             if expression and isinstance(expression[-1],(int,float)):
                 expression[-1] = float(current_input) if current_input else 0
 
-            expression_label.configure(text=current_input)
+            if len(expression) > 1:
+                expression_label.configure(
+                    text="".join(str(item) for item in expression)
+                    )
+
+            else:
+                expression_label.configure(text=current_input)
             result_label.configure(text=current_input or "0")
         return
 
@@ -196,7 +202,17 @@ def handle_button_click(value):
             if float(current_input).is_integer():
                 current_input = str(int(float(current_input)))
 
-            expression_label.configure(text=current_input)
+            if expression and isinstance(expression[-1], (int, float)):
+                expression[-1]= float(current_input)
+
+            if len(expression) > 1:
+                expression_label.configure(
+                    text="".join(str(item) for item in expression)
+                )
+                
+            else:
+                expression_label.configure(text=current_input)
+
             result_label.configure(text=current_input)
         return
 
