@@ -76,6 +76,8 @@ def handle_button_click(value):
     elif value == "DEL":
         if not waiting_for_second_operand:
             current_input = current_input[:-1]
+            if expression and isinstance(expression[-1],(int,float)):
+                expression[-1] = float(current_input) if current_input else 0
 
             expression_label.configure(text=current_input)
             result_label.configure(text=current_input or "0")
@@ -169,6 +171,12 @@ def handle_button_click(value):
                 result = result * next_number
     
             elif operator == "÷":
+
+                if next_number == 0:
+                    result_label.configure(text="Undefined")
+                    expression_label.configure(text="Cannot divide by zero")
+                    return
+
                 result = result / next_number
 
         result_label.configure(text=str(result))
