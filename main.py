@@ -185,6 +185,9 @@ def handle_button_click(value):
 
                 result = result / next_number
 
+        expression_label.configure(
+            text="".join(str(item) for item in expression)
+            )
         result_label.configure(text=str(result))
         expression.clear()
         expression.append(float(result))
