@@ -219,15 +219,23 @@ def handle_button_click(value):
     # Positive / Negative toggle
     elif value == "±":
         if current_input and not waiting_for_second_operand:
-            if current_input.startswith("-"):
-                current_input = current_input[1:]
-            else:
-                current_input = "-" + current_input
-
-            expression_label.configure(text=current_input)
-            result_label.configure(text=current_input)
+                if current_input.startswith("-"):
+                    current_input = current_input[1:]
+                else:
+                    current_input = "-" + current_input
+        
+                if expression and isinstance(expression[-1], (int, float)):
+                    expression[-1] = float(current_input)
+        
+                if len(expression) > 1:
+                    expression_label.configure(
+                        text="".join(str(item) for item in expression)
+                    )
+                else:
+                    expression_label.configure(text=current_input)
+        
+                result_label.configure(text=current_input)
         return
-
 
 for row_index, row_values in enumerate(buttons):
     for col_index, button_text in enumerate(row_values):
