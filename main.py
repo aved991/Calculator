@@ -52,6 +52,11 @@ waiting_for_second_operand= False
 just_calculated = False
 expression=[]
 
+def format_result(number):
+    if number.is_integer():
+        return str(int(number))
+    return str(number)
+
 def handle_button_click(value):
     global current_input
     global first_operand, selected_operator
@@ -188,12 +193,12 @@ def handle_button_click(value):
         expression_label.configure(
             text="".join(str(item) for item in expression)
             )
-        result_label.configure(text=str(result))
+        result_label.configure(text=format_result(result))
         expression.clear()
         expression.append(float(result))
 
         # Reset calculation state
-        current_input = str(result)
+        current_input = format_result(result)
         waiting_for_second_operand = False
         just_calculated = True
 
