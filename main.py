@@ -153,8 +153,14 @@ def handle_button_click(value):
             waiting_for_second_operand = True
             just_calculated = False
 
-            expression_label.configure(text=f"{current_input}{value}")
-            expression.append(value)
+            if expression and expression[-1] in ["+", "-", "x", "÷"]:
+                expression[-1] = value
+            else:
+                expression.append(value)
+
+                expression_label.configure(
+                    text="".join(str(item) for item in expression)
+                )
         return
     
     # Calculate result
