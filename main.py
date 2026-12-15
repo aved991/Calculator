@@ -78,20 +78,33 @@ def handle_button_click(value):
         return
     
     # Delete last digit
+        # Delete last digit
     elif value == "DEL":
-        if not waiting_for_second_operand:
+
+        if current_input:
             current_input = current_input[:-1]
-            if expression and isinstance(expression[-1],(int,float)):
-                expression[-1] = float(current_input) if current_input else 0
 
-            if len(expression) > 1:
-                expression_label.configure(
-                    text="".join(str(item) for item in expression)
-                    )
-
+            if current_input:
+                if expression and isinstance(expression[-1], (int, float)):
+                    expression[-1] = float(current_input)
             else:
-                expression_label.configure(text=current_input)
-            result_label.configure(text=current_input or "0")
+                if len(expression) > 1:
+                    expression.pop()
+                else:
+                    expression.clear()
+
+        elif expression and expression[-1] in ["+", "-", "x", "÷"]:
+            expression.pop()
+
+            current_input = format_result(expression[-1])
+            first_operand = None
+            selected_operator = None
+            waiting_for_second_operand = False
+
+        expression_label.configure(
+            text="".join(str(item) for item in expression) or "0"
+        )
+        result_label.configure(text=current_input or "0")
         return
 
     # Number input
@@ -192,8 +205,15 @@ def handle_button_click(value):
                 if next_number == 0:
                     result_label.configure(text="Undefined")
                     expression_label.configure(text="Cannot divide by zero")
-                    return
+                    
+                    expression.clear()
+                    current_input = ""
+                    first_operand = None
+                    selected_operator = None
+                    waiting_for_second_operand = False
+                    just_calculated = True
 
+                    return
                 result = result / next_number
 
         expression_label.configure(
