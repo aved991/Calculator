@@ -78,10 +78,19 @@ def handle_button_click(value):
         return
     
     # Delete last digit
-        # Delete last digit
     elif value == "DEL":
 
-        if current_input:
+        # Case 1: Remove an operator before entering the second operand
+        if waiting_for_second_operand:
+            if expression and expression[-1] in ["+", "-", "x", "÷"]:
+                expression.pop()
+
+            waiting_for_second_operand = False
+            first_operand = None
+            selected_operator = None
+
+        # Case 2: Delete the current number
+        elif current_input:
             current_input = current_input[:-1]
 
             if current_input:
@@ -93,11 +102,16 @@ def handle_button_click(value):
                 else:
                     expression.clear()
 
+        # Case 3: Remove an operator after deleting the second operand
         elif expression and expression[-1] in ["+", "-", "x", "÷"]:
             expression.pop()
 
-            current_input = format_result(expression[-1])
-            first_operand = None
+            if expression:
+                current_input = format_result(float(expression[-1]))
+                first_operand = float(current_input)
+            else:
+                current_input = ""
+
             selected_operator = None
             waiting_for_second_operand = False
 
